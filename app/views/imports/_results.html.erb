@@ -1,0 +1,65 @@
+<div id="import_content">
+  <% if import_rows.any? %>
+    <div class="bg-white shadow-sm rounded-lg border border-gray-200 overflow-hidden animate-in fade-in duration-700">
+      <div class="px-6 py-4 bg-gray-50 border-b flex justify-between items-center">
+        <h2 class="text-lg font-bold text-gray-800">Row-by-Row Results</h2>
+        <span class="text-xs text-gray-500 font-medium">
+          Showing <%= import_rows.offset_value + 1 %> - <%= [import_rows.offset_value + import_rows.length, import.total_rows_count].min %> of <%= import.total_rows_count %>
+        </span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Row #</th>
+              <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Status</th>
+              <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Campaign</th>
+              <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Affiliate</th>
+              <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Message</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            <% import_rows.each do |row| %>
+              <tr class="<%= row.status == 'failed' ? 'bg-red-50/30' : 'hover:bg-gray-50' %> transition-colors">
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-500">#<%= row.row_number %></td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm">
+                  <% if row.status == 'success' %>
+                    <span class="text-green-600 font-semibold flex items-center gap-1">✔ Success</span>
+                  <% else %>
+                    <span class="text-red-600 font-semibold flex items-center gap-1">✘ Failed</span>
+                  <% end %>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-medium">
+                  <%= row.data['campaign_slug'] %>
+                </td>
+                <td class="px-6 py-4 text-sm text-gray-900">
+                  <div class="flex flex-col">
+                    <span class="font-bold"><%= row.data['first_name'] %> <%= row.data['last_name'] %></span>
+                    <span class="text-xs text-gray-500"><%= row.data['email'] %></span>
+                  </div>
+                </td>
+                <td class="px-6 py-4 text-sm italic text-gray-500">
+                  <%= row.status == 'failed' ? row.error_message : "Processed successfully" %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex justify-center">
+        <%= paginate import_rows, params: { controller: 'imports', action: 'show', id: import.id } %>
+      </div>
+    </div>
+  <% else %>
+    <div class="bg-white shadow-sm rounded-lg border border-gray-200 p-16 text-center">
+      <div class="animate-spin inline-block mb-4 text-blue-500">
+        <svg class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <p class="text-gray-500 font-medium">Processing rows... The list will appear automatically when finished.</p>
+    </div>
+  <% end %>
+</div>

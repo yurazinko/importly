@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rails-app
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: rails-app
+  template:
+    metadata:
+      labels:
+        app: rails-app
+    spec:
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      imagePullSecrets:
+        - name: registry-secret
+      volumes:
+        - name: storage-volume
+          persistentVolumeClaim:
+            claimName: rails-storage-pvc
+      containers:
+        - name: rails-app
+          image: PLACEHOLDER_IMAGE_NAME:latest
+          args: ["./bin/rails", "server"]
+          ports:
+            - containerPort: 3000
+          env:
+            - name: RAILS_ENV
+              value: "production"
+            - name: PORT
+              value: "3000"
+            - name: SECRET_KEY_BASE
+              valueFrom:
+                secretKeyRef:
+                  name: rails-secret
+                  key: secret-key-base
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: database-url
+            - name: RAILS_SERVE_STATIC_FILES
+              value: "true"
+            - name: REDIS_URL
+              value: "redis://redis:6379/1"
+            - name: RAILS_MAX_THREADS
+              value: "5"
+          volumeMounts:
+            - name: storage-volume
+              mountPath: /rails/storage
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "25m"
+            limits:
+              memory: "512Mi"
+              cpu: "100m"
+

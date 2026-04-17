@@ -1,0 +1,34 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Namespace will be set via kubectl -n flag or kustomization overlay
+namespace: importly
+
+resources:
+  # PostgreSQL resources
+  - postgres-pvc.yaml
+  - postgres-deployment.yaml
+  - postgres-service.yaml
+
+  # Rails application resources
+  - redis-deployment.yaml
+  - redis-service.yaml
+
+  - rails-deployment.yaml
+  - rails-service.yaml
+
+# Sidekiq
+  - sidekiq-deployment.yaml
+
+  # Ingress
+  - rails-ingress.yaml
+
+  # Persistent storage
+  - pvc.yaml
+
+# Image tag substitution for CI/CD
+# The image name and tag will be set by GitHub Actions using kustomize edit
+images:
+  - name: PLACEHOLDER_IMAGE_NAME
+    newName: PLACEHOLDER_IMAGE_NAME
+    newTag: latest

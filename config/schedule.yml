@@ -1,0 +1,4 @@
+cleanup_old_imports:
+  cron: "*/5 * * * *"
+  class: "CleanupImportsJob"
+  queue: imports
